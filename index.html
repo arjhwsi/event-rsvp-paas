@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSVP Event Confirmation</title>
+  
+
+  <style>
+    *{
+    box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;
+    background:#f4f7fb;color:#1f2937}
+    .page{max-width:1100px;margin:auto;padding:32px}
+    .hero{background:linear-gradient(135deg,#123146,#2962ff);color:white;border-radius:28px;padding:46px;box-shadow:0 20px 45px rgba(18,49,70,.20)}
+    .badge{background:rgba(255,255,255,.18);padding:8px 14px;border-radius:999px;font-weight:700}
+    .hero h1{font-size:44px;margin:24px 0 8px}.hero p{font-size:18px;max-width:720px}
+    .grid{display:grid;grid-template-columns:1.4fr .9fr;gap:24px;margin-top:24px}
+    .card{background:white;border-radius:24px;padding:28px;box-shadow:0 16px 35px rgba(15,23,42,.10)}
+    label{display:block;font-weight:700;margin-top:16px}
+    input,select{width:100%;margin-top:8px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px}
+    button{width:100%;margin-top:22px;border:0;border-radius:14px;padding:15px;background:#2962ff;color:white;font-size:17px;font-weight:700;cursor:pointer}
+    .secondary{background:#123146}.message{font-weight:700;color:#0f8b5f}
+    .stat{border:1px solid #e2e8f0;border-radius:18px;padding:18px;margin:14px 0}
+    .stat span{font-size:34px;font-weight:800;color:#2962ff}
+    .stat p{margin:4px 0;color:#64748b}
+    @media(max-width:800px){.grid{grid-template-columns:1fr}.hero h1{font-size:32px}.page{padding:16px}}
+
+  </style>
+
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <span class="badge">Cloud PaaS Demo - GitHub Pages</span>
+      <h1>RSVP Event Confirmation</h1>
+      <p>Confirm your attendance and choose your preferred meal for the Annual Technology Meetup.</p>
+    </section>
+    <section class="grid">
+      <form id="rsvpForm" class="card">
+        <h2>Guest RSVP Form</h2>
+        <label>Full Name<input id="guestName" type="text" placeholder="Enter guest name" required></label>
+        <label>Email Address<input id="guestEmail" type="email" placeholder="guest@example.com" required></label>
+        <label>Attendance Status<select id="attendance" required><option value="">Select an option</option><option>Yes, I will attend</option><option>No, I cannot attend</option></select></label>
+        <label>Meal Preference<select id="meal" required><option value="">Select a meal</option><option>Chicken Meal</option><option>Beef Meal</option><option>Vegetarian Meal</option><option>Fish Meal</option><option>No Meal</option></select></label>
+        <button type="submit">Submit RSVP</button>
+        <p id="message" class="message" aria-live="polite"></p>
+      </form>
+      <aside class="card summary">
+        <h2>Demo Summary</h2>
+        <div class="stat"><span id="total">0</span><p>Total Responses</p></div>
+        <div class="stat"><span id="attending">0</span><p>Attending</p></div>
+        <div class="stat"><span id="notAttending">0</span><p>Not Attending</p></div>
+        <button type="button" class="secondary" id="resetBtn">Reset Demo Data</button>
+      </aside>
+    </section>
+  </main>
+  <script>
+    const form=document.getElementById('rsvpForm');const message=document.getElementById('message');
+const resetBtn=document.getElementById('resetBtn');
+function getResponses(){return JSON.parse(localStorage.getItem('rsvpResponses')||'[]')}
+function saveResponses(data){localStorage.setItem('rsvpResponses',JSON.stringify(data))}
+function updateSummary(){const data=getResponses();
+    document.getElementById('total').textContent=data.length;
+    document.getElementById('attending').textContent=data.filter(x=>x.attendance.startsWith('Yes')).length;
+    document.getElementById('notAttending').textContent=data.filter(x=>x.attendance.startsWith('No')).length}
+    
+    form.addEventListener('submit',e=>{e.preventDefault();
+        const response={name:guestName.value,email:guestEmail.value,attendance:attendance.value,meal:meal.value,time:new Date().toLocaleString()};
+        const data=getResponses();data.push(response);
+        saveResponses(data);message.textContent='Success! RSVP submitted for '+response.name+'.';
+        form.reset();updateSummary()});
+        resetBtn.addEventListener('click',()=>{localStorage.removeItem('rsvpResponses');
+            message.textContent='Demo data has been reset.';updateSummary()});updateSummary();
+
+  </script>
+</body>
+</html>
